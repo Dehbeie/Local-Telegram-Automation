@@ -1,0 +1,111 @@
+{
+  "name": "Local Telegram automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "telegram",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e29d0aca-b56a-498e-9279-2b7887e21ee2",
+      "name": "Webhook",
+      "webhookId": "5eed0de8-d43f-4125-aedf-29200feac14f"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "={{ $json.body.message.text }}\n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "1ce52f01-e5b2-4b44-ace7-f082f8525141",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "lZuBfOeXPSgNP9cF",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Webhook').item.json.body.message.from.id }}",
+        "text": "={{ $json.content.parts[0].text }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        560,
+        0
+      ],
+      "id": "359278b7-9b47-477d-9049-f2618eb7502f",
+      "name": "Send a text message",
+      "webhookId": "fc904706-ea67-4803-a8e4-06379cffc291",
+      "credentials": {
+        "telegramApi": {
+          "id": "8VvCcS2uhf0mvVPL",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "342ae5b2-9faa-4d9f-9fee-a5473097b06c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "755e224069a6fdee7d4ca90858996dbe66f53ec1340234d0a4e2f35d35b53cd6"
+  },
+  "id": "L0ZwpsWNpyuW91K7",
+  "tags": []
+}
